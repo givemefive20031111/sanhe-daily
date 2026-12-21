@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三和日課</title>
+<style>
+:root{
+  --cream:#FBF7EE; --card:#FFFDF8; --sage:#8FA68E; --sage-d:#5E7A5F;
+  --sage-l:#EEF2E6; --text:#3F4A3F; --muted:#8A8F85; --line:#E6E0D0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--text);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  -webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;
+  transition:transform .08s ease, background-color .12s ease, opacity .12s ease}
+button:active:not(:disabled){transform:scale(.94);background-color:var(--sage-l)}
+button.pri:active:not(:disabled){background-color:var(--sage-d)}
+button:disabled{opacity:.55;cursor:default}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 130px}
+.hero{text-align:center;padding:10px 0 8px;position:relative}
+.heroTop{display:flex;justify-content:flex-end;margin-bottom:8px}
+.coverWrap{display:none;margin:0 0 14px}
+.coverWrap img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block;
+  border:1px solid var(--line);box-shadow:0 2px 10px rgba(94,122,95,.1)}
+.app{font-size:14px;letter-spacing:4px;color:var(--sage-d)}
+h1{margin:6px 0 8px;font-size:32px;color:var(--sage-d);letter-spacing:2px;word-break:break-word}
+.tag{margin:0;font-size:14px;color:var(--text)}
+.val{margin:4px 0 0;font-size:13px;color:var(--muted);letter-spacing:1px}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px}
+.datebar button{width:48px;height:48px;border:0;background:var(--sage-l);color:var(--sage-d);
+  border-radius:12px;font-size:24px}
+.dl{font-size:17px;font-weight:600;text-align:center}
+.subbar{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:14px}
+.subbar input{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);
+  font-size:14px;color:var(--text)}
+.chip{border:1px solid var(--sage);background:transparent;color:var(--sage-d);
+  border-radius:999px;padding:10px 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px;
+  box-shadow:0 2px 10px rgba(94,122,95,.06);transition:opacity .15s ease}
+.card.loading{opacity:.45;pointer-events:none}
+.card h2{margin:0;font-size:20px;color:var(--sage-d)}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .sub{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-right:6px}
+.small{border:1px solid var(--line);background:var(--cream);color:var(--sage-d);border-radius:10px;
+  padding:8px 14px;font-size:13px}
+.item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-top:1px dashed var(--line);
+  font-size:16px;line-height:1.4;cursor:pointer;user-select:none;-webkit-user-select:none;
+  transition:background-color .12s ease}
+.item:first-of-type{border-top:0}
+.item:active{background:var(--sage-l);border-radius:10px}
+.item input{display:none}
+.box{flex:0 0 28px;height:28px;border:2px solid var(--sage);border-radius:8px;background:#fff;
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:17px;
+  transition:background-color .15s ease, transform .15s ease, color .1s ease}
+.item input:checked + .box{background:var(--sage);color:#fff;animation:pop .22s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.item input:checked ~ .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--sage)}
+.empty{color:var(--muted);font-size:14px;padding:8px 0;line-height:1.6}
+textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;
+  font-size:16px;line-height:1.6;color:var(--text);resize:vertical;font-family:inherit}
+textarea:focus,input:focus{outline:2px solid var(--sage);border-color:transparent}
+#goal{min-height:110px}#notes{min-height:150px}
+.blessing{margin:10px 0 0;text-align:center;font-size:14px;color:var(--sage-d);line-height:1.6}
+.ybox{margin-top:10px;background:var(--sage-l);border-radius:14px;padding:12px;font-size:15px;
+  line-height:1.6;white-space:pre-wrap;display:none}
+.ybox b{display:block;font-size:13px;color:var(--sage-d);margin-bottom:4px}
+.foot{text-align:center;color:var(--muted);font-size:14px;line-height:1.9;margin:26px 0 10px;white-space:pre-line}
+.foot .lab{margin-top:6px;color:var(--sage-d);letter-spacing:3px;white-space:normal}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,247,238,.96);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bar button{flex:1;height:50px;border-radius:14px;border:1px solid var(--sage);background:#fff;
+  color:var(--sage-d);font-size:16px}
+.bar button.pri{background:var(--sage);color:#fff;border-color:var(--sage)}
+#status{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));text-align:center;
+  font-size:12px;color:var(--muted);z-index:4;pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(40,50,40,.45);display:none;align-items:flex-end;
+  justify-content:center;z-index:20}
+.modal.show{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:560px;max-height:90vh;overflow:auto;
+  border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));
+  animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 4px;color:var(--sage-d);font-size:19px}
+.sheet .hint{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.5}
+.erow{display:flex;gap:6px;margin-bottom:8px}
+.erow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;
+  background:#fff;color:var(--text)}
+.erow button{width:42px;border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--sage-d);font-size:15px}
+.egroup{font-weight:600;color:var(--sage-d);margin:14px 0 8px}
+.add{width:100%;border:1px dashed var(--sage);background:transparent;color:var(--sage-d);
+  border-radius:10px;padding:12px;font-size:14px;margin-bottom:4px}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions button{flex:1;height:48px;border-radius:14px;border:1px solid var(--sage);background:#fff;
+  color:var(--sage-d);font-size:15px}
+.actions button.pri{background:var(--sage);color:#fff}
+.hrow{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;font-size:15px;
+  cursor:pointer;transition:transform .08s ease, background-color .12s ease}
+.hrow:active{transform:scale(.97);background:var(--sage-l)}
+.hrow small{color:var(--muted)}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:16px}
+.opt input{width:22px;height:22px;accent-color:#5E7A5F}
+#preview{width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:block;min-height:60px}
+.flabel{display:block;font-size:13px;color:var(--sage-d);margin:12px 0 4px}
+.finput{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;
+  background:#fff;color:var(--text);font-family:inherit}
+#heFooter{min-height:76px;border-radius:10px;padding:10px}
+#coverPrev{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid var(--line);
+  display:none;margin-top:8px}
+.coverBtns{display:flex;gap:8px;margin-top:8px}
+.coverBtns button{flex:1;height:44px;border-radius:12px;border:1px solid var(--sage);background:#fff;
+  color:var(--sage-d);font-size:14px}
+.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);
+  background:var(--sage-d);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:50;
+  display:none;max-width:90%;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.toast.show{display:block;animation:tin .18s ease}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--sage);border-top-color:transparent;
+  border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="heroTop"><button class="small" id="homeBtn">編輯首頁</button></div>
+    <div class="coverWrap" id="coverWrap"><img id="coverImg" alt="封面"></div>
+    <div class="app" id="hAppName">三和日課</div>
+    <h1 id="hTitle">好好過今天</h1>
+    <p class="tag" id="hTag">規律創造價值 50%・跟隨靈感 50%</p>
+    <p class="val" id="hVal">身體和・關係和・財富和</p>
+  </header>
+
+  <div class="datebar">
+    <button id="prev" aria-label="前一天">‹</button>
+    <div class="dl" id="dateLabel"></div>
+    <button id="next" aria-label="後一天">›</button>
+  </div>
+  <div class="subbar">
+    <input type="date" id="datePick">
+    <button class="chip" id="todayBtn">回到今天</button>
+  </div>
+
+  <section class="card" id="card_inner">
+    <div class="row"><h2>🌿 內在工作</h2>
+      <div><span class="count" id="cnt_inner"></span><button class="small" id="editBtn1">編輯</button></div></div>
+    <p class="sub">今天如何照顧自己。</p>
+    <div id="list_inner"></div>
+  </section>
+
+  <section class="card" id="card_outer">
+    <div class="row"><h2>☀️ 外在工作</h2>
+      <div><span class="count" id="cnt_outer"></span><button class="small" id="editBtn2">編輯</button></div></div>
+    <p class="sub">每天創造價值。</p>
+    <div id="list_outer"></div>
+  </section>
+
+  <section class="card" id="card_goal">
+    <div class="row"><h2>🌙 今日目標與許願</h2>
+      <button class="small" id="yBtn">看昨日目標</button></div>
+    <p class="sub">重新聚焦，重新許願。</p>
+    <textarea id="goal" placeholder="今天我再次確認自己的目標"></textarea>
+    <div class="ybox" id="ybox"></div>
+    <p class="blessing">帶著清晰的願望入睡，帶著嶄新的靈感醒來。</p>
+  </section>
+
+  <section class="card" id="card_notes">
+    <h2>✍️ 今日心得與靈感</h2>
+    <p class="sub">不設框架，自由書寫。</p>
+    <textarea id="notes" placeholder="今天，有什麼值得留下的？"></textarea>
+  </section>
+
+  <footer class="foot">
+    <div id="hFooter">規律是為了創造價值
+留白是為了讓靈感進來</div>
+    <div class="lab" id="hLab">三和人生實驗室</div>
+  </footer>
+</div>
+
+<div id="status"></div>
+<div class="bar"><div class="in">
+  <button id="histBtn">歷史紀錄</button>
+  <button id="saveBtn" class="pri">儲存</button>
+  <button id="shareBtn">分享圖卡</button>
+</div></div>
+
+<!-- 編輯首頁 -->
+<div class="modal" id="homeModal"><div class="sheet">
+  <h3>編輯首頁</h3>
+  <p class="hint">修改後按「儲存首頁」就會套用。封面圖片會自動壓縮成適合手機的大小。</p>
+  <label class="flabel">封面圖片</label>
+  <img id="coverPrev" alt="封面預覽">
+  <div class="coverBtns">
+    <button id="coverPick">選擇圖片</button>
+    <button id="coverDel">移除封面</button>
+  </div>
+  <input type="file" id="coverFile" accept="image/*" style="display:none">
+  <label class="flabel">App 名稱</label>
+  <input class="finput" id="heAppName">
+  <label class="flabel">主標題</label>
+  <input class="finput" id="heTitle">
+  <label class="flabel">核心理念</label>
+  <input class="finput" id="heTag">
+  <label class="flabel">核心價值</label>
+  <input class="finput" id="heVal">
+  <label class="flabel">頁尾文字（可換行）</label>
+  <textarea id="heFooter"></textarea>
+  <label class="flabel">頁尾署名</label>
+  <input class="finput" id="heLab">
+  <div class="actions"><button id="heCancel">取消</button><button class="pri" id="heSave">儲存首頁</button></div>
+</div></div>
+
+<!-- 編輯項目 -->
+<div class="modal" id="editModal"><div class="sheet">
+  <h3>編輯行動項目</h3>
+  <p class="hint">可以新增、修改、刪除、調整順序。刪除只是從今天起不再出現，過去的歷史紀錄不會受影響。</p>
+  <div class="egroup">內在工作</div><div id="ed_inner"></div>
+  <button class="add" id="add_inner">＋ 新增內在工作</button>
+  <div class="egroup">外在工作</div><div id="ed_outer"></div>
+  <button class="add" id="add_outer">＋ 新增外在工作</button>
+  <div class="actions"><button id="edCancel">取消</button><button class="pri" id="edSave">儲存項目</button></div>
+</div></div>
+
+<!-- 歷史紀錄 -->
+<div class="modal" id="histModal"><div class="sheet">
+  <h3>歷史紀錄</h3>
+  <p class="hint">點選日期即可查看或修改當天的紀錄。</p>
+  <div id="histList"></div>
+  <div class="actions"><button id="histClose">關閉</button></div>
+</div></div>
+
+<!-- 分享圖卡 -->
+<div class="modal" id="shareModal"><div class="sheet">
+  <h3>分享圖卡</h3>
+  <p class="hint">預設不公開書寫內容，請自行決定要不要放進圖卡。</p>
+  <label class="opt"><input type="checkbox" id="shGoal">包含今日目標與許願</label>
+  <label class="opt"><input type="checkbox" id="shNotes">包含今日心得與靈感</label>
+  <img id="preview" alt="分享圖卡預覽">
+  <p class="hint" style="margin-top:8px">若無法直接分享，請長按上方圖片選「儲存圖片」，或直接截圖。</p>
+  <div class="actions">
+    <button id="shClose">關閉</button>
+    <button id="shDown">下載</button>
+    <button class="pri" id="shDo">分享</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var S = { date:'', items:[], checked:{}, goal:'', notes:'', exists:false, dirty:false, timer:null,
+          saving:false, again:false, loadSeq:0 };
+var E = { list:[] };
+var H = { appName:'三和日課', title:'好好過今天', tagline:'規律創造價值 50%・跟隨靈感 50%',
+          values:'身體和・關係和・財富和', footer:'規律是為了創造價值\n留白是為了讓靈感進來',
+          lab:'三和人生實驗室', cover:'' };
+var HE = { cover:'', changed:false };
+var WEEK = ['日','一','二','三','四','五','六'];
+
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseD(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function shift(s,n){ var d=parseD(s); d.setDate(d.getDate()+n); return fmt(d); }
+function label(s){ var d=parseD(s); return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日　週'+WEEK[d.getDay()]; }
+function run(fn, args){
+  return new Promise(function(res, rej){
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(null, args||[]);
+  });
+}
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||10); }catch(e){} }
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.className='toast show';
+  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.className='toast'; }, 2400);
+}
+function setStatus(m, spin){
+  var s=$('status'); s.textContent='';
+  if(spin){ var i=document.createElement('span'); i.className='spin'; s.appendChild(i); }
+  s.appendChild(document.createTextNode(m));
+}
+function el(tag, cls){ var e=document.createElement(tag); if(cls) e.className=cls; return e; }
+function setBusy(on){
+  ['card_inner','card_outer','card_goal','card_notes'].forEach(function(id){
+    $(id).classList.toggle('loading', on);
+  });
+  ['prev','next','todayBtn','datePick'].forEach(function(id){ $(id).disabled = on; });
+}
+function setBtn(id, text, disabled){ var b=$(id); b.textContent=text; b.disabled=!!disabled; }
+
+/* ---------- 首頁 ---------- */
+function applyHome(){
+  $('hAppName').textContent = H.appName;
+  $('hTitle').textContent = H.title;
+  $('hTag').textContent = H.tagline;
+  $('hVal').textContent = H.values;
+  $('hFooter').textContent = H.footer;
+  $('hLab').textContent = H.lab;
+  document.title = H.appName || '三和日課';
+  if(H.cover){ $('coverImg').src = H.cover; $('coverWrap').style.display = 'block'; }
+  else { $('coverWrap').style.display = 'none'; }
+}
+async function loadHome(){
+  try{
+    var t = await run('getHome');
+    Object.keys(t).forEach(function(k){ H[k] = t[k]; });
+    applyHome();
+  }catch(e){}
+  try{
+    var c = await run('getCover');
+    H.cover = c || '';
+    applyHome();
+  }catch(e){}
+}
+function showCoverPrev(){
+  var p = $('coverPrev');
+  if(HE.cover){ p.src = HE.cover; p.style.display = 'block'; } else { p.style.display = 'none'; }
+}
+function openHome(){
+  buzz(8);
+  HE.cover = H.cover; HE.changed = false;
+  $('heAppName').value = H.appName; $('heTitle').value = H.title;
+  $('heTag').value = H.tagline; $('heVal').value = H.values;
+  $('heFooter').value = H.footer; $('heLab').value = H.lab;
+  showCoverPrev();
+  $('homeModal').classList.add('show');
+}
+function compressImage(file){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var W = 900, Hh = 506;
+        var c = document.createElement('canvas'); c.width = W; c.height = Hh;
+        var x = c.getContext('2d');
+        x.fillStyle = '#FBF7EE'; x.fillRect(0,0,W,Hh);
+        var r = Math.max(W/img.width, Hh/img.height);
+        var w = img.width*r, h = img.height*r;
+        x.drawImage(img, (W-w)/2, (Hh-h)/2, w, h);
+        var q = 0.8, d = c.toDataURL('image/jpeg', q);
+        while(d.length > 420000 && q > 0.3){ q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+        res(d);
+      };
+      img.onerror = function(){ rej(new Error('無法讀取圖片')); };
+      img.src = fr.result;
+    };
+    fr.onerror = function(){ rej(new Error('無法讀取檔案')); };
+    fr.readAsDataURL(file);
+  });
+}
+async function onCoverFile(){
+  var f = $('coverFile').files[0];
+  if(!f) return;
+  try{
+    HE.cover = await compressImage(f); HE.changed = true; showCoverPrev(); buzz(10);
+  }catch(e){ toast('這張圖片讀取失敗，請換一張'); }
+  $('coverFile').value = '';
+}
+async function saveHomeEdit(){
+  setBtn('heSave','儲存中…',true); $('heCancel').disabled = true;
+  var obj = { appName:$('heAppName').value.trim(), title:$('heTitle').value.trim(),
+              tagline:$('heTag').value.trim(), values:$('heVal').value.trim(),
+              footer:$('heFooter').value, lab:$('heLab').value.trim() };
+  try{
+    await run('saveHome', [obj]);
+    Object.keys(obj).forEach(function(k){ H[k] = obj[k]; });
+    if(HE.changed){ await run('saveCover', [HE.cover]); H.cover = HE.cover; }
+    applyHome();
+    $('homeModal').classList.remove('show');
+    toast('✓ 首頁已更新'); buzz(15);
+  }catch(e){ toast('儲存失敗，請再試一次（圖片太大時請換小一點的圖）'); }
+  setBtn('heSave','儲存首頁',false); $('heCancel').disabled = false;
+}
+
+/* ---------- 讀取與儲存 ---------- */
+async function load(){
+  var seq = ++S.loadSeq;
+  $('dateLabel').textContent = label(S.date);
+  $('datePick').value = S.date;
+  setBusy(true); setStatus('讀取中…', true);
+  try{
+    var r = await run('getDay', [S.date]);
+    if(seq !== S.loadSeq) return;
+    S.items = r.items || [];
+    S.checked = {}; (r.checked||[]).forEach(function(id){ S.checked[id]=true; });
+    S.goal = r.goal || ''; S.notes = r.notes || ''; S.exists = r.exists; S.dirty = false;
+    render();
+    setStatus(r.exists ? '已載入當天紀錄' : '新的一天');
+  }catch(e){ setStatus('讀取失敗，請重新整理頁面'); }
+  if(seq === S.loadSeq) setBusy(false);
+}
+async function save(silent){
+  clearTimeout(S.timer);
+  if(S.saving){ S.again = true; return true; }
+  S.saving = true;
+  var ok = true;
+  do{
+    S.again = false; S.dirty = false;
+    var ids = S.items.filter(function(i){ return S.checked[i.id]; }).map(function(i){ return i.id; });
+    var payload = { date:S.date, items:S.items, checked:ids, goal:S.goal, notes:S.notes };
+    setStatus('儲存中…', true);
+    if(!silent) setBtn('saveBtn','儲存中…',true);
+    try{
+      await run('saveDay', [payload]);
+      S.exists = true;
+    }catch(e){
+      ok = false; S.dirty = true; break;
+    }
+  }while(S.again);
+  S.saving = false;
+  if(!silent) setBtn('saveBtn','儲存',false);
+  if(ok){
+    var d=new Date(); setStatus('已儲存 '+pad(d.getHours())+':'+pad(d.getMinutes()));
+    if(!silent){ toast('✓ 已儲存'); buzz(15); }
+  }else{
+    setStatus('儲存失敗，請再按一次儲存');
+    if(!silent) toast('儲存失敗，請再試一次');
+  }
+  return ok;
+}
+function markDirty(){
+  S.dirty = true; setStatus('已修改，稍後自動儲存…');
+  clearTimeout(S.timer);
+  S.timer = setTimeout(function(){ save(true); }, 1200);
+}
+async function flush(){
+  clearTimeout(S.timer);
+  if(S.dirty) await save(true);
+  while(S.saving){ await new Promise(function(r){ setTimeout(r,100); }); }
+}
+async function goDate(d){
+  if(d === S.date) return;
+  buzz(8);
+  setBusy(true);
+  await flush();
+  S.date = d; await load();
+}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  $('dateLabel').textContent = label(S.date);
+  $('datePick').value = S.date;
+  ['inner','outer'].forEach(function(g){
+    var box = $('list_'+g); box.innerHTML = '';
+    var list = S.items.filter(function(i){ return i.group===g; });
+    if(!list.length){ var e=el('div','empty'); e.textContent='還沒有項目，點右上角「編輯」新增你的第一個行動。'; box.appendChild(e); }
+    list.forEach(function(it){
+      var lab = el('label','item');
+      var cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!S.checked[it.id];
+      cb.onchange = function(){ S.checked[it.id] = cb.checked; buzz(10); updateCounts(); markDirty(); };
+      var bx = el('span','box'); bx.textContent='✓';
+      var tx = el('span','txt'); tx.textContent = it.name;
+      lab.appendChild(cb); lab.appendChild(bx); lab.appendChild(tx); box.appendChild(lab);
+    });
+  });
+  updateCounts();
+  $('goal').value = S.goal; $('notes').value = S.notes;
+  $('ybox').style.display = 'none';
+}
+function updateCounts(){
+  ['inner','outer'].forEach(function(g){
+    var list = S.items.filter(function(i){ return i.group===g; });
+    var done = list.filter(function(i){ return S.checked[i.id]; }).length;
+    $('cnt_'+g).textContent = done+' / '+list.length;
+  });
+}
+
+/* ---------- 編輯項目 ---------- */
+async function openEditor(){
+  buzz(8);
+  $('editBtn1').disabled = true; $('editBtn2').disabled = true;
+  setStatus('讀取項目…', true);
+  try{
+    await flush();
+    var active = await run('getActiveItems');
+    E.list = active.map(function(i){ return { id:i.id, group:i.group, name:i.name }; });
+    renderEditor(); $('editModal').classList.add('show'); setStatus('');
+  }catch(e){ toast('讀取項目失敗，請再試一次'); setStatus(''); }
+  $('editBtn1').disabled = false; $('editBtn2').disabled = false;
+}
+function swap(a,b){ var t=E.list[a]; E.list[a]=E.list[b]; E.list[b]=t; }
+function renderEditor(){
+  ['inner','outer'].forEach(function(g){
+    var box = $('ed_'+g); box.innerHTML = '';
+    var idxs = []; E.list.forEach(function(it,i){ if(it.group===g) idxs.push(i); });
+    idxs.forEach(function(i,pos){
+      var it = E.list[i]; var row = el('div','erow');
+      var inp = document.createElement('input'); inp.value = it.name; inp.placeholder='輸入行動項目';
+      inp.oninput = function(){ it.name = inp.value; };
+      var up = el('button'); up.textContent='↑';
+      up.onclick = function(){ if(pos>0){ buzz(8); swap(i, idxs[pos-1]); renderEditor(); } };
+      var dn = el('button'); dn.textContent='↓';
+      dn.onclick = function(){ if(pos<idxs.length-1){ buzz(8); swap(i, idxs[pos+1]); renderEditor(); } };
+      var del = el('button'); del.textContent='✕';
+      del.onclick = function(){ buzz(8); E.list.splice(i,1); renderEditor(); };
+      row.appendChild(inp); row.appendChild(up); row.appendChild(dn); row.appendChild(del);
+      box.appendChild(row);
+    });
+  });
+}
+function addItem(g){
+  buzz(8);
+  E.list.push({ id:'', group:g, name:'' }); renderEditor();
+  var inputs = $('ed_'+g).querySelectorAll('input');
+  if(inputs.length) inputs[inputs.length-1].focus();
+}
+async function saveEditor(){
+  var list = E.list.map(function(i){ return { id:i.id, group:i.group, name:String(i.name||'').trim() }; })
+                   .filter(function(i){ return i.name; });
+  setBtn('edSave','儲存中…',true); $('edCancel').disabled = true;
+  try{
+    var r = await run('saveItems', [list]);
+    $('editModal').classList.remove('show');
+    var today = fmt(new Date());
+    if(S.date >= today || !S.exists){
+      S.items = r.items;
+      var keep = {}; S.items.forEach(function(i){ keep[i.id]=true; });
+      Object.keys(S.checked).forEach(function(id){ if(!keep[id]) delete S.checked[id]; });
+      render();
+      if(S.exists) save(true);
+      toast('✓ 項目已更新');
+    }else{
+      toast('項目已更新，這一天的歷史紀錄維持當時的樣子');
+    }
+    buzz(15);
+  }catch(e){ toast('儲存項目失敗，請再試一次'); }
+  setBtn('edSave','儲存項目',false); $('edCancel').disabled = false;
+}
+
+/* ---------- 歷史紀錄 ---------- */
+async function openHistory(){
+  buzz(8);
+  var box = $('histList'); box.innerHTML = '<div class="empty"><span class="spin"></span>讀取中…</div>';
+  $('histModal').classList.add('show');
+  try{
+    await flush();
+    var h = await run('getHistory'); box.innerHTML = '';
+    if(!h.length){ box.innerHTML = '<div class="empty">還沒有任何紀錄。</div>'; return; }
+    h.forEach(function(r){
+      var row = el('div','hrow');
+      var l = el('span'); l.textContent = label(r.date);
+      var rt = el('small');
+      rt.textContent = '完成 '+r.done+'/'+r.total+(r.hasGoal?'　有目標':'')+(r.hasNotes?'　有心得':'');
+      row.appendChild(l); row.appendChild(rt);
+      row.onclick = function(){ $('histModal').classList.remove('show'); goDate(r.date); };
+      box.appendChild(row);
+    });
+  }catch(e){ box.innerHTML = '<div class="empty">讀取失敗，請稍後再試。</div>'; }
+}
+
+/* ---------- 昨日目標 ---------- */
+async function showYesterday(){
+  buzz(8);
+  var box = $('ybox');
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block'; box.textContent='讀取中…';
+  try{
+    var r = await run('getDay', [shift(S.date,-1)]);
+    box.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = label(shift(S.date,-1))+' 的目標與許願';
+    var t = document.createElement('span'); t.textContent = r.goal ? r.goal : '前一天沒有留下目標。';
+    box.appendChild(b); box.appendChild(t);
+  }catch(e){ box.textContent='讀取失敗，請稍後再試。'; }
+}
+
+/* ---------- 分享圖卡 ---------- */
+var CARD = { blob:null, url:'', seq:0 };
+function wrapText(ctx, text, maxW){
+  var out = [];
+  String(text).split('\n').forEach(function(p){
+    if(p===''){ out.push(''); return; }
+    var line = '';
+    for(var ch of p){
+      if(ctx.measureText(line+ch).width > maxW && line){ out.push(line); line = ch; }
+      else line += ch;
+    }
+    out.push(line);
+  });
+  return out;
+}
+function rrect(x,px,py,w,h,r){
+  x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r);
+  x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath();
+}
+function layout(x, W, Hgt, draw, opt){
+  var P = 60, cw = W-P*2, inset = 40, iw = cw-inset*2, y = 60;
+  var F = '"PingFang TC","Noto Sans TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+  var C = { bg:'#E7EBE0', card:'#FFFFFF', sage:'#74876C', dark:'#354B39', heading:'#52694E', muted:'#75866F', pale:'#EEF2E9' };
+  function font(weight, size){ x.font = weight+' '+size+'px '+F; }
+  function rect(px,py,w,h,r,color){
+    if(draw){ rrect(x,px,py,w,h,r); x.fillStyle=color; x.fill(); }
+  }
+  function line(text, px, py, color, align){
+    if(draw){ x.fillStyle=color; x.textAlign=align||'left'; x.fillText(text,px,py); }
+  }
+  function centered(text, weight, size, step, color){
+    font(weight,size);
+    var lines = wrapText(x,String(text||''),cw);
+    lines.forEach(function(t){ line(t,W/2,y+size,color,'center'); y+=step; });
+  }
+  x.textBaseline='alphabetic';
+  if(draw){ x.fillStyle=C.bg; x.fillRect(0,0,W,Hgt); }
+
+  centered(H.lab||H.appName,600,28,42,C.muted);
+  y+=16;
+  centered(H.title||'',700,56,74,C.dark);
+  y+=5;
+  centered(String(S.date).replace(/-/g,'.'),400,30,42,C.muted);
+  y+=22;
+  var total = S.items.length;
+  var done = S.items.filter(function(i){ return S.checked[i.id]; }).length;
+  var pw=330, ph=58;
+  rect((W-pw)/2,y,pw,ph,29,C.pale);
+  font(600,28);
+  line('今日完成 '+done+' / '+total,W/2,y+39,C.heading,'center');
+  y+=ph+44;
+
+  function tick(px, py){
+    if(!draw) return;
+    rrect(x,px,py,34,34,7); x.fillStyle=C.sage; x.fill();
+    x.strokeStyle='#FFFFFF'; x.lineWidth=4.5; x.lineCap='round'; x.lineJoin='round';
+    x.beginPath(); x.moveTo(px+8,py+17); x.lineTo(px+15,py+24); x.lineTo(px+26,py+10); x.stroke();
+  }
+  function group(key,title,subtitle){
+    var all=S.items.filter(function(i){ return i.group===key; });
+    var list=all.filter(function(i){ return S.checked[i.id]; });
+    if(!list.length) return; // 保留原本只分享已完成項目的規則
+    var left=P+inset, colGap=44, half=(iw-colGap)/2, textOffset=52;
+    var rows=[];
+    font(400,32);
+    for(var i=0;i<list.length;){
+      var a=list[i], b=list[i+1];
+      var shortA=String(a.name).indexOf('\n')<0 && x.measureText(a.name).width<=half-textOffset;
+      var shortB=b && String(b.name).indexOf('\n')<0 && x.measureText(b.name).width<=half-textOffset;
+      if(shortA && shortB){
+        rows.push({cells:[{x:left,lines:[a.name]},{x:left+half+colGap,lines:[b.name]}],h:48});
+        i+=2;
+      }else{
+        var lines=wrapText(x,a.name,iw-textOffset);
+        rows.push({cells:[{x:left,lines:lines}],h:Math.max(48,lines.length*46)});
+        i++;
+      }
+    }
+    var h=122+rows.reduce(function(sum,r){return sum+r.h;},0)+Math.max(0,rows.length-1)*28+48;
+    rect(P,y,cw,h,30,C.card);
+    font(700,38); line(title,left,y+55,C.heading);
+    font(500,27); line(list.length+' / '+all.length,W-P-inset,y+54,C.muted,'right');
+    font(400,25); line(subtitle,left,y+94,C.muted);
+    var ry=y+122;
+    font(400,32);
+    rows.forEach(function(r){
+      r.cells.forEach(function(c){
+        tick(c.x,ry+5);
+        c.lines.forEach(function(t,i){line(t,c.x+textOffset,ry+34+i*46,C.dark);});
+      });
+      ry+=r.h+28;
+    });
+    y+=h+26;
+  }
+  group('inner','內在工作','今天如何照顧自己');
+  group('outer','外在工作','每天創造價值');
+
+  function block(title,text){
+    font(400,32);
+    var lines=wrapText(x,text,iw-64), innerH=lines.length*48+48;
+    var h=92+innerH+40;
+    rect(P,y,cw,h,30,C.card);
+    font(700,36); line(title,P+inset,y+55,C.heading);
+    rect(P+inset,y+92,iw,innerH,22,C.pale);
+    font(400,32);
+    lines.forEach(function(t,i){line(t,P+inset+32,y+92+24+34+i*48,C.dark);});
+    y+=h+26;
+  }
+  if(opt.goal && S.goal.trim()) block('今日目標與許願',S.goal.trim());
+  if(opt.notes && S.notes.trim()) block('今日心得與靈感',S.notes.trim());
+
+  y+=34;
+  if(H.footer) centered(H.footer,400,26,42,C.muted);
+  if(H.values){ y+=8; centered(H.values,400,25,40,C.muted); }
+  y+=60;
+  return y;
+}
+
+function buildCard(){
+  var seq = ++CARD.seq;
+  CARD.blob = null;
+  if(CARD.url) URL.revokeObjectURL(CARD.url);
+  CARD.url = '';
+  $('preview').removeAttribute('src');
+  var W = 1080, opt = { goal:$('shGoal').checked, notes:$('shNotes').checked };
+  var c = document.createElement('canvas'); c.width = W; c.height = 10;
+  var Hh = layout(c.getContext('2d'), W, 10, false, opt);
+  c.width = W; c.height = Hh;
+  layout(c.getContext('2d'), W, Hh, true, opt);
+  c.toBlob(function(b){
+    if(seq !== CARD.seq) return;
+    if(!b){ toast('圖卡產生失敗，請減少分享文字再試'); return; }
+    CARD.blob = b;
+    if(CARD.url) URL.revokeObjectURL(CARD.url);
+    CARD.url = URL.createObjectURL(b);
+    $('preview').src = CARD.url;
+  }, 'image/png');
+}
+async function openShare(){
+  buzz(8);
+  $('shGoal').checked = false; $('shNotes').checked = false;
+  $('shareModal').classList.add('show');
+  clearTimeout(S.timer);
+  if(S.dirty) save(true);
+  buildCard();
+}
+function doShare(){
+  buzz(8);
+  if(!CARD.blob){ return; }
+  var file = new File([CARD.blob], (H.appName||'日課')+'-'+S.date+'.png', { type:'image/png' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    navigator.share({ files:[file], title:H.appName||'日課' }).catch(function(){});
+  }else{
+    toast('這個環境無法直接分享，請長按圖片儲存，或直接截圖');
+  }
+}
+function doDownload(){
+  buzz(8);
+  if(!CARD.url) return;
+  var a = document.createElement('a'); a.href = CARD.url; a.download = (H.appName||'日課')+'-'+S.date+'.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('若沒有出現下載，請長按圖片儲存');
+}
+
+/* ---------- 事件 ---------- */
+$('prev').onclick = function(){ goDate(shift(S.date,-1)); };
+$('next').onclick = function(){ goDate(shift(S.date,1)); };
+$('todayBtn').onclick = function(){ goDate(fmt(new Date())); };
+$('datePick').onchange = function(){ if($('datePick').value) goDate($('datePick').value); };
+$('goal').oninput = function(){ S.goal = $('goal').value; markDirty(); };
+$('notes').oninput = function(){ S.notes = $('notes').value; markDirty(); };
+$('saveBtn').onclick = function(){ buzz(10); save(false); };
+$('histBtn').onclick = openHistory;
+$('histClose').onclick = function(){ $('histModal').classList.remove('show'); };
+$('shareBtn').onclick = openShare;
+$('shClose').onclick = function(){ $('shareModal').classList.remove('show'); };
+$('shGoal').onchange = buildCard; $('shNotes').onchange = buildCard;
+$('shDo').onclick = doShare; $('shDown').onclick = doDownload;
+$('editBtn1').onclick = openEditor; $('editBtn2').onclick = openEditor;
+$('add_inner').onclick = function(){ addItem('inner'); };
+$('add_outer').onclick = function(){ addItem('outer'); };
+$('edCancel').onclick = function(){ $('editModal').classList.remove('show'); };
+$('edSave').onclick = saveEditor;
+$('yBtn').onclick = showYesterday;
+$('homeBtn').onclick = openHome;
+$('coverPick').onclick = function(){ $('coverFile').click(); };
+$('coverFile').onchange = onCoverFile;
+$('coverDel').onclick = function(){ buzz(8); HE.cover = ''; HE.changed = true; showCoverPrev(); };
+$('heCancel').onclick = function(){ $('homeModal').classList.remove('show'); };
+$('heSave').onclick = saveHomeEdit;
+document.addEventListener('visibilitychange', function(){ if(document.hidden && S.dirty) save(true); });
+
+S.date = fmt(new Date());
+load();
+loadHome();
+</script>
+</body>
+</html>
